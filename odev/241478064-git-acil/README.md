@@ -41,6 +41,10 @@ python ../../.github/scripts/evaluate_pr.py --dir .      # CI ön-değerlendirme
 |---|---:|---:|---:|
 | Yalnız kurallar (canlı demo) | %92.9 (26/28) | %0 | < 1 ms |
 | Kurallar + yerel Qwen 27B | %100 (28/28) | %0 | 92 sn ❌ (8 GB GPU'da) |
+| Kurallar + yerel Qwen3 1.7B | %100 (28/28) | %0 | 5.1 sn |
+| Yalnız Qwen3 1.7B (kurallar kapalı) | %64.3 (18/28) | %0 | 5.3 sn |
+
+**Diferansiyel eval (Bonus 1):** Kurallar kapatıldığında küçük model saldırı ve konu dışı soruların yalnızca yarısını yakalıyor. Hibrit tasarımın gerekçesi bu ölçüm.
 
 Ayrıntılar ve hata analizi `eval_report.md` içinde.
 
