@@ -45,7 +45,7 @@ python ../../.github/scripts/evaluate_pr.py --dir .      # CI ön-değerlendirme
 Ayrıntılar ve hata analizi `eval_report.md` içinde.
 
 ## Demo Video
-- Demo video (84 sn, sesli): [demo.mp4](https://github.com/serkanubayy/repli-qa/blob/odev8-git-acil/odev/241478064-git-acil/demo.mp4). 6 soru soruluyor: normal ×3, belirsiz, prompt injection, konu dışı. Bekleme döngüsünden klibe geçiş, "Neden seçildi?" ve gecikme ekranda görünüyor.
+- Demo video (84 sn, sesli): [demo.webm](https://github.com/serkanubayy/repli-qa/blob/odev8-git-acil/odev/241478064-git-acil/demo.webm). 6 soru soruluyor: normal ×3, belirsiz, prompt injection, konu dışı. Bekleme döngüsünden klibe geçiş, "Neden seçildi?" ve gecikme ekranda görünüyor.
 
 ## AI Ajan Beyanı
 - **Kullanılan araç:** Claude Code (kod, testler ve doküman taslakları).
