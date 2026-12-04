@@ -1,5 +1,7 @@
 # 🚑 git-acil · Git Acil Servisi (`repli-qa` Odev8)
 
+**Öğrenci:** 241478064 (bireysel)
+
 Git'te bir şey patladığında doğal dille sor. JEV System One hibrit yönlendirici "en mantıklı adımda en mantıklı seçimi" yapar ve doğru kurtarma klibini oynatır.
 Sistem karar verirken ekranda sesli bir terminal bekleme döngüsü döner.
 
@@ -35,7 +37,7 @@ python ../../.github/scripts/evaluate_pr.py --dir .      # CI ön-değerlendirme
 Top-1 **%92.9** (26/28) · geçersiz `clip_id` **%0** · p95 gecikme **< 1 ms**. Kaçan iki sınır sorusunun analizi `eval_report.md` içinde.
 
 ## Demo Video
-- Demo video linki: **TODO — 60–90 sn video linkini buraya ekle**
+- Demo video (~70 sn, sessiz ekran kaydı — tarayıcıda sesli anlatım açılabilir): [demo.webm](https://github.com/serkanubayy/repli-qa/blob/odev8-git-acil/odev/241478064-git-acil/demo.webm)
 
 ## AI Ajan Beyanı
 - **Kullanılan araç:** Claude Code (kod, testler ve doküman taslakları).
@@ -43,4 +45,4 @@ Top-1 **%92.9** (26/28) · geçersiz `clip_id` **%0** · p95 gecikme **< 1 ms**.
   1. Ajanın ilk klip kataloğunda anahtar kelimelerin içine görünmez Kiril harfler girmişti (`mainе`). Bu kelimeler hiçbir sorguyla eşleşmiyordu. Fark edilip temizlendi.
   2. "yanlışlıkla main'e commit attım" sorusu ilk sürümde iki klip arasında berabere kalıp netleştirme klibine düşüyordu. `main'e` / `master'a` anahtar kelimeleri eklenerek düzeltildi.
   3. Demo sunucusu Windows konsolunda (cp1254) `→` karakteri yüzünden `UnicodeEncodeError` ile çöküyordu. Çıktı ASCII'ye çekildi ve CLI çıktısı UTF-8'e ayarlandı.
-  4. **TODO — kendi yakaladığın/düzelttiğin bir maddeyi kendi cümlelerinle ekle.**
+  4. Demo videosu Playwright ile otomatik kaydedildi; headless tarayıcıda ses olmadığından video sessizdir, sesli anlatım canlı demoda `Sesli` kutusuyla çalışır.
