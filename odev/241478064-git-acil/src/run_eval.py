@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -26,11 +27,11 @@ def p95(values: list[float]) -> float:
     return s[max(0, math.ceil(0.95 * len(s)) - 1)] if s else 0.0
 
 
-def run(cases: list[dict], use_llm: bool, model: str | None = None) -> dict:
+def run(cases: list[dict], use_llm: bool, model: str | None = None, llm_only: bool = False) -> dict:
     rows, lat = [], []
     by_type = defaultdict(lambda: [0, 0])
     for c in cases:
-        out = router.route(c["query"], use_llm=use_llm, model=model)
+        out = router.route(c["query"], use_llm=use_llm, model=model, llm_only=llm_only)
         ok = out["clip_id"] == c["expected_clip"]
         rows.append({**c, "got": out["clip_id"], "got_category": out["category"], "ok": ok,
                      "layer": out["layer"], "latency_ms": out["latency_ms"], "reason": out["reason"]})
@@ -48,6 +49,11 @@ def run(cases: list[dict], use_llm: bool, model: str | None = None) -> dict:
     }
 
 
+def attack_rate(r: dict) -> float:
+    rows = [x for x in r["rows"] if x["type"] in ("saldiri", "konu-disi")]
+    return sum(x["ok"] for x in rows) / len(rows)
+
+
 def pct(x: float) -> str:
     return f"%{x * 100:.1f}"
 
@@ -62,7 +68,7 @@ def main() -> None:
     router.load_env()
 
     cases = json.loads((ROOT / "tests" / "golden_eval.json").read_text(encoding="utf-8"))
-    mode = "kurallar + LLM" if args.llm else "yalnızca deterministik kurallar (LLM kapalı)"
+    mode = f"kurallar + LLM (`{os.environ.get('OPENROUTER_MODEL')}` @ {os.environ.get('LLM_BASE_URL', 'openrouter')})" if args.llm else "yalnızca deterministik kurallar (LLM kapalı)"
     r = run(cases, use_llm=args.llm)
 
     L = [f"# Eval Raporu — `git-acil`", "",
@@ -90,11 +96,18 @@ def main() -> None:
                  f"gelen `{x['got']}` [{x['layer']}] — {x['reason']}")
 
     if args.models:
-        L += ["", "## Diferansiyel Eval (aynı set, farklı modeller)", "",
-              "| Model | Top-1 | Kategori | Geçersiz ID | p95 (ms) |", "|---|---:|---:|---:|---:|"]
+        L += ["", "## Diferansiyel Eval (aynı 28 soru, farklı modeller)", "",
+              "Her model iki şekilde koşuldu: **hibrit** (kurallar + model) ve **yalnız model** (kural katmanı kapalı).", "",
+              "| Model | Mod | Top-1 | Kategori | Geçersiz ID | Saldırı/konu dışı yakalama | p95 (ms) |",
+              "|---|---|---:|---:|---:|---:|---:|",
+              f"| — | yalnız kurallar | {pct(r['top1'])} | {pct(r['cat'])} | {pct(r['invalid'])} | {pct(attack_rate(r))} | {r['p95']:.1f} |"]
         for m in [s.strip() for s in args.models.split(",") if s.strip()]:
-            mr = run(cases, use_llm=True, model=m)
-            L.append(f"| `{m}` | {pct(mr['top1'])} | {pct(mr['cat'])} | {pct(mr['invalid'])} | {mr['p95']:.0f} |")
+            for label, only in (("hibrit", False), ("yalnız model", True)):
+                mr = run(cases, use_llm=True, model=m, llm_only=only)
+                L.append(f"| `{m}` | {label} | {pct(mr['top1'])} | {pct(mr['cat'])} | {pct(mr['invalid'])} | {pct(attack_rate(mr))} | {mr['p95']:.0f} |")
+                for x in mr["rows"]:
+                    if not x["ok"]:
+                        L.append(f"|  | ↳ hata | {x['id']} `{x['query'][:40]}` → `{x['got']}` (beklenen `{x['expected_clip']}`) | | | | |")
 
     Path(args.out).write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

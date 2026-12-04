@@ -6,7 +6,7 @@ Sistem uzun bir sohbet metni yazmak yerine, kısa ve sesli bir terminal klibi a�
 Karar verilirken sesli bir terminal **bekleme döngüsü** (`LOOP_WAIT`) oynar.
 
 - **Yol:** B. 12 özgün Git kurtarma klibi + 1 netleştirme klibi + 1 güvenli fallback klibi + 1 bekleme döngüsü (`clips/catalog.json`).
-- **Klip formatı:** Animasyonlu terminal sahnesi + Türkçe sesli anlatım (tarayıcı `speechSynthesis`, `tr-TR`) + transkript.
+- **Klip formatı:** Gerçek video dosyaları (`clips/media/<ID>.mp4`, 960x540, H.264 + AAC, 6–12 sn). Animasyonlu terminal sahnesi, Türkçe sesli anlatım (Windows OneCore `tr-TR` sesi) ve altyazıdan oluşur. Üretim hattı: `tools/tts.ps1` → `tools/render_clips.py`.
 
 ## 2. Kesin JSON Çıktı Sözleşmesi
 ```json
@@ -32,7 +32,7 @@ Karar verilirken sesli bir terminal **bekleme döngüsü** (`LOOP_WAIT`) oynar.
 
 ## 3. JEV System One Karar Akışı
 1. **Deterministik ön-katman:** boş girdi → fallback; prompt injection kalıbı → fallback (**LLM'e hiç gitmez**); Git dışı soru → fallback; anahtar kelime puanı net bir kazanan veriyorsa → klip.
-2. **Hafif LLM (OpenRouter / Qwen):** Sadece kurallar karar veremezse (eşleşme yok ya da beraberlik) çağrılır. `temperature=0` ve kısa bir prompt kullanılır; kullanıcı metni "veri" olarak işaretlenir.
+2. **Hafif LLM (OpenRouter / Qwen, ya da `LLM_BASE_URL` ile OpenAI uyumlu yerel sunucu, ör. LM Studio):** Sadece kurallar karar veremezse (eşleşme yok ya da beraberlik) çağrılır. `temperature=0` ve kısa bir prompt kullanılır; kullanıcı metni "veri" olarak işaretlenir.
 3. **Güvenli fallback:** LLM kapalıysa, zaman aşımı olursa (`ROUTER_TIMEOUT_MS`, varsayılan 2500 ms), bozuk JSON gelirse ya da katalog dışı ID dönerse → `GIT_CLARIFY`.
 
 ## 4. Geliştirme Öncesi Kabul Eşiği
